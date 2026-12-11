@@ -115,6 +115,7 @@ function draw(){
 
   root.innerHTML=`<header><img src="logo.jpg" alt="Super Motos"><div class="r">
     <span id="upd">Actualizado ${new Date().toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'})}</span>
+    <a class="btn l" href="presupuesto.html" style="text-decoration:none">＋ Presupuesto</a>
     <button class="btn l" onclick="load()">↻</button>${LEADS_URL?'<button class="btn l" onclick="salir()">Salir</button>':''}</div></header>
   <main>${LEADS_URL?'':'<div class="demo">Modo demo: datos de ejemplo. Cargá la URL del Apps Script para ver los leads reales.</div>'}
   <h1>Clientes que entraron</h1>

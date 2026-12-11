@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agregar Presupuesto – Super Motos</title>
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E31E24;--navy:#1B3360;--ink:#0f1115;--panel:#171a21;--line:#2a2f3a;--field:#ececef;--muted:#9aa3b2;--ok:#1aa34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--ink);color:#fff;line-height:1.35;-webkit-text-size-adjust:100%}
+button,select,input,textarea{font:inherit}
+.app{max-width:640px;margin:0 auto;padding-bottom:40px}
+/* ---------- header ---------- */
+.top{background:linear-gradient(120deg,#0b0c10 55%,#3a0b0e 130%);padding:14px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.top img{height:46px;border-radius:3px;display:block}
+.top i{width:1px;align-self:stretch;background:#ffffff40}
+.top h1{font-size:25px;font-weight:900;line-height:1.05}
+/* ---------- stepper ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 8px 10px;background:#12141a;position:relative}
+.st{text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);position:relative}
+.st b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#4a4f5a;color:#fff;margin:0 auto 5px;font-size:15px;position:relative;z-index:1}
+.st.on{color:#fff}.st.on b{background:var(--red)}
+.st.done b{background:var(--ok)}
+.st:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:#4a4f5a}
+/* ---------- secciones ---------- */
+main{padding:14px 12px 0;display:grid;gap:12px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px 14px 16px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start}
+.sec h2{grid-column:1/-1;font-size:19px;font-weight:800;display:flex;align-items:center;gap:10px}
+.sec h2 em{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);font-size:16px;font-weight:900;flex:none}
+.ico{width:58px;height:58px;display:grid;place-items:center;font-size:40px;border-right:1px solid var(--line);padding-right:14px;margin-right:2px;align-self:center;filter:grayscale(1) brightness(2.2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13.5px;font-weight:700;margin-bottom:4px}
+label small{color:var(--muted);font-weight:400}
+input,select,textarea{width:100%;background:var(--field);color:#14181f;border:2px solid transparent;border-radius:8px;padding:11px 12px;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+input::placeholder,textarea::placeholder{color:#7c8494}
+input.bad,select.bad{border-color:var(--red);background:#fde8e8}
+textarea{resize:vertical;min-height:46px;background:#1d212a;color:#fff;border:1px solid var(--line)}
+textarea::placeholder{color:#8a93a3}
+.ben{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:14.5px}
+.ben div{display:flex;gap:8px;align-items:flex-start}
+.ben div::before{content:"✓";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);font-size:13px;font-weight:900}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;margin:2px 0 8px}
+.chk label{display:flex;gap:7px;align-items:center;font-size:13.5px;font-weight:600;margin:0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--red);padding:0}
+.hide{display:none!important}
+.save{margin:6px 12px 0;display:flex;gap:10px;align-items:center;justify-content:center;width:calc(100% - 24px);border:0;border-radius:99px;padding:16px;background:linear-gradient(#f0262c,#c3121a);color:#fff;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 6px 22px #e31e2455}
+.save:disabled{opacity:.6}
+.msg{margin:14px 12px 0;text-align:center;font-size:16px;font-weight:600;padding:12px;border-top:1px solid var(--line);color:#cfd5df;min-height:20px}
+.msg.ok{color:#fff}.msg.err{color:#ff7b80}
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;background:#000c;z-index:20;display:grid;place-items:center;padding:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:340px;width:100%;text-align:center}
+.box input{margin:12px 0;background:var(--field)}
+.box .save{margin:0;width:100%;font-size:17px}
+.view{position:fixed;inset:0;background:#e9ebef;z-index:30;overflow:auto}
+.vbar{position:sticky;top:0;background:#12141a;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+.vbar button{flex:1 1 130px;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;background:#2a2f3a;color:#fff}
+.vbar button.p{background:var(--red)}.vbar button.w{background:#25D366}
+.sheetwrap{padding:12px;display:flex;justify-content:center;overflow:hidden}
+/* ---------- hoja del presupuesto (A4) ---------- */
+.sheet{width:210mm;height:297mm;overflow:hidden;background:#fff;color:#1f2a44;padding:12mm 14mm 10mm;font-family:Arial,Helvetica,sans-serif;position:relative;transform-origin:top center;flex:none}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:4mm;border-bottom:2.2mm solid #d71f2e}
+.sh-head img{height:17mm;display:block}
+.sh-head div{text-align:right}
+.sh-head h3{font-size:25pt;font-weight:900;color:#1b3360;letter-spacing:.3pt}
+.sh-head p{font-size:9.5pt;font-weight:700;color:#d71f2e;margin-top:3mm}
+.sh-model{font-size:26pt;font-weight:900;color:#1f2a44;margin:5mm 0 1mm;text-transform:uppercase}
+.sh-tag{font-size:10pt;font-weight:700;color:#d71f2e;text-transform:uppercase}
+.sh-img{display:block;margin:3mm auto;max-width:58%;max-height:56mm}
+.sh-desc{font-size:10pt;color:#333;line-height:1.35;margin-bottom:2mm}
+.sh-stats{display:grid;grid-template-columns:repeat(4,1fr);background:#1b3360;color:#fff;text-align:center;padding:3mm 0}
+.sh-stats b{display:block;font-size:17pt}.sh-stats span{font-size:8.5pt;opacity:.9;display:block;margin-top:3mm}
+.sh-eq{font-size:9.5pt;margin:3mm 0;color:#333}.sh-eq b{color:#1b3360}
+.sh-fin{display:flex;align-items:center;background:#eef1f6;padding:4mm 5mm;margin:3mm 0}
+.sh-fin .bbva{background:#fff;padding:3.5mm 7mm;font-size:24pt;font-weight:900;color:#0b3b8c;letter-spacing:-1pt}
+.sh-fin div:last-child{flex:1;text-align:center}
+.sh-fin small{display:block;font-size:14pt;font-weight:900;color:#1b3360}
+.sh-fin strong{display:block;font-size:23pt;font-weight:900;color:#d71f2e;margin-top:1mm}
+.sh-h{font-size:14pt;font-weight:900;color:#1b3360;margin:4mm 0 1.5mm;text-transform:uppercase}
+.sh-ben{background:#f5f6f8;border:1px solid #e3e6ec;padding:2.5mm 4mm;display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm}
+.sh-ben b{display:block;font-size:10.5pt;color:#d71f2e;text-transform:uppercase}
+.sh-ben span{font-size:9pt;color:#333}
+.sh-datos{display:grid;grid-template-columns:1fr 1fr;background:#eef1f6;font-size:11pt}
+.sh-datos div{padding:2.6mm 3.5mm;border-bottom:1.2px solid #fff}
+.sh-datos div:nth-child(odd){border-right:1.2px solid #fff}
+.sh-datos small{font-size:8.5pt;font-weight:700;color:#5b6475;text-transform:uppercase;margin-right:2mm}
+.sh-datos b{color:#14181f}
+.sh-foot{text-align:center;font-size:11pt;margin-top:4mm;color:#333}.sh-foot b{color:#1b3360}
+@media(max-width:560px){
+  .top h1{font-size:21px}.grid{grid-template-columns:1fr}.ico{display:none}.sec{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff}
+  .app,.ov,.vbar{display:none!important}
+  .view{position:static;background:#fff;overflow:visible}
+  .sheetwrap{padding:0;display:block}
+  .sheet{transform:none!important;margin:0;box-shadow:none;width:210mm;min-height:297mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top"><img src="logo.jpg" alt="Super Motos"><i></i><h1>Agregar<br>Presupuesto</h1></div>
+  <div class="steps" id="steps">
+    <div class="st"><b>1</b>Datos del<br>Presupuesto</div><div class="st"><b>2</b>Cliente<br>&nbsp;</div>
+    <div class="st"><b>3</b>Beneficios<br>&nbsp;</div><div class="st"><b>4</b>Confirmar<br>&nbsp;</div>
+  </div>
+
+  <main>
+    <section class="sec"><h2><em>1</em>Marca y Modelo</h2>
+      <div class="ico">🏍️</div>
+      <div class="grid">
+        <div><label for="marca">Marca *</label><select id="marca"></select>
+          <input id="marcaOtra" class="hide" placeholder="Escribí la marca" style="margin-top:6px"></div>
+        <div><label for="modelo">Modelo *</label><select id="modelo"></select>
+          <input id="modeloOtro" class="hide" placeholder="Escribí el modelo" style="margin-top:6px"></div>
+      </div>
+    </section>
+
+    <section class="sec"><h2><em>2</em>Datos del Cliente</h2>
+      <div class="ico">👤</div>
+      <div class="grid">
+        <div><label for="nombre">Nombre y Apellido *</label><input id="nombre" placeholder="Ingresá el nombre" autocomplete="name"></div>
+        <div><label for="doc">DNI / CI *</label><input id="doc" placeholder="Ingresá el documento" inputmode="numeric"></div>
+        <div><label for="tel">Teléfono *</label><input id="tel" placeholder="📞 Ingresá el teléfono" inputmode="tel" autocomplete="tel"></div>
+        <div><label for="email">Email (opcional)</label><input id="email" type="email" placeholder="✉ Ingresá el email" autocomplete="email"></div>
+      </div>
+    </section>
+
+    <section class="sec"><h2><em>3</em>Sucursal y Fecha</h2>
+      <div class="ico">🏪</div>
+      <div class="grid">
+        <div><label for="suc">Sucursal *</label><select id="suc"></select></div>
+        <div><label for="fecha">Fecha *</label><input id="fecha" type="date"></div>
+        <div class="full"><label for="vend">Vendedor <small>(sale en el presupuesto)</small></label><input id="vend" placeholder="Nombre del vendedor" autocomplete="off"></div>
+      </div>
+    </section>
+
+    <section class="sec"><h2><em>4</em>Beneficios Exclusivos</h2>
+      <div class="ico">🎁</div>
+      <div class="ben" id="benFijos"></div>
+    </section>
+
+    <section class="sec"><h2><em>5</em>Beneficios Exclusivos (Adicionales)</h2>
+      <div class="ico">⭐</div>
+      <div>
+        <label style="font-weight:400;font-size:14px;margin-bottom:8px">Seleccioná los beneficios adicionales que apliquen:</label>
+        <div class="chk" id="benExtra"></div>
+        <textarea id="detalle" placeholder="Detalle adicional…" rows="2"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <button class="save" id="guardar">✔ Guardar Presupuesto</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="ov hide" id="ovClave"><div class="box"><h2 style="font-size:19px">Clave del panel</h2>
+  <p style="color:var(--muted);font-size:14px;margin-top:4px">La misma que usás para entrar a los leads.</p>
+  <input id="clave" type="password" placeholder="Clave" autocomplete="current-password"><p class="msg err" id="claveErr" style="margin:0 0 8px;padding:0;border:0"></p>
+  <button class="save" id="claveOk">Entrar</button></div></div>
+
+<div class="view hide" id="view">
+  <div class="vbar">
+    <button class="p" onclick="window.print()">⬇ Descargar PDF</button>
+    <button class="w" id="wa">💬 Enviar por WhatsApp</button>
+    <button onclick="nuevo()">＋ Nuevo presupuesto</button>
+  </div>
+  <div class="sheetwrap"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<script>
+/* Misma URL del Apps Script que en index.html y panel.html. */
+const LEADS_URL = 'https://script.google.com/macros/s/AKfycbzShcQV4b2MqI_a_6c2WLGeTlyyXWQPPYAaA1m30lihmnxbU6k4edbKgwSIutd1zlVN/exec';
+
+/* ====== CONFIGURACIÓN ======
+   Catálogo: para agregar una moto, sumá un modelo dentro de su marca (o una marca nueva).
+   Si un modelo no tiene specs/foto, el presupuesto sale igual con el nombre y los beneficios.
+   La opción "Otra…" de cada lista permite escribir marca/modelo a mano. */
+const CATALOGO = {
+  'ZX Moto': {
+    '820RR': {
+      nombre:'ZX MOTO 820RR', tag:'Supersport · Tricilíndrica · Alto rendimiento',
+      img:'motos/zx-moto-820rr.jpg',
+      desc:'Una deportiva de nueva generación que combina un motor tricilíndrico de 818,8 cc con electrónica avanzada, componentes de alto desempeño y una estética racing.',
+      stats:[['818,8 cc','Cilindrada'],['135 CV','Potencia máxima'],['80 Nm','Torque máximo'],['3 CILINDROS','En línea']],
+      equip:'inyección electrónica BOSCH · acelerador electrónico · embrague antirrebote · suspensiones regulables · doble disco delantero de 320 mm.'
+    }
+  }
+};
+/* Sucursales (la dirección sale en "Datos de atención"). */
+const SUCURSALES = [
+  {n:'Casa Central',     dir:'Av. Carlos María Ramírez 1881'},
+  {n:'Sucursal Prado',   dir:''},
+  {n:'Sucursal Cerro',   dir:''},
+  {n:'Sucursal Cerro 2', dir:''},
+];
+const FIJOS = ['Financiación hasta en 60 cuotas','Entrega inmediata','Seguro incluido','Casco de regalo','Empadronamiento incluido','Nafta de regalo'];
+const EXTRAS = ['Descuento especial','Accesorios sin cargo','Service bonificado','Otro (especificar)'];
+/* Texto de la hoja (beneficios destacados que salen en el PDF) */
+const DESTACADOS = {
+  'Financiación hasta en 60 cuotas':null, /* va en el recuadro BBVA */
+  'Entrega inmediata':['Entrega inmediata','Retirá tu moto en el día.'],
+  'Seguro incluido':['Seguro incluido','Cobertura incluida con tu compra.'],
+  'Casco de regalo':['Casco de regalo','Un beneficio para acompañar tu nueva moto.'],
+  'Empadronamiento incluido':['Empadronamiento incluido','Gestión de empadronamiento y chapa.'],
+  'Nafta de regalo':['Nafta de regalo','Salí a estrenar con el tanque lleno.'],
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let clave = '', guardado = null;
+try { clave = localStorage.getItem('sm_clave') || '' } catch(e) {}
+
+/* ---------- armado del formulario ---------- */
+function opts(arr, ph){ return `<option value="">${ph}</option>` + arr.map(a=>`<option>${esc(a)}</option>`).join('') }
+$('marca').innerHTML = opts([...Object.keys(CATALOGO),'Otra…'],'Seleccioná una marca');
+$('suc').innerHTML   = opts(SUCURSALES.map(s=>s.n),'Seleccioná una sucursal');
+$('benFijos').innerHTML = FIJOS.map(b=>`<div>${esc(b)}</div>`).join('');
+$('benExtra').innerHTML = EXTRAS.map((b,i)=>`<label><input type="checkbox" value="${esc(b)}" id="x${i}">${esc(b)}</label>`).join('');
+const hoy = new Date(); $('fecha').value = new Date(hoy - hoy.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('modelo').innerHTML = opts([],'Seleccioná un modelo'); $('modelo').disabled = true;
+
+$('marca').onchange = () => {
+  const m = $('marca').value, otra = m === 'Otra…';
+  $('marcaOtra').classList.toggle('hide', !otra); $('modeloOtro').classList.toggle('hide', !otra);
+  $('modelo').classList.toggle('hide', otra);
+  $('modelo').innerHTML = opts(m && !otra ? [...Object.keys(CATALOGO[m]),'Otro…'] : [], 'Seleccioná un modelo');
+  $('modelo').disabled = !m || otra; $('modeloOtro').classList.toggle('hide', !(otra || false));
+  progreso();
+};
+$('modelo').onchange = () => { $('modeloOtro').classList.toggle('hide', $('modelo').value !== 'Otro…'); progreso() };
+document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => { el.classList.remove('bad'); progreso() }));
+
+/* ---------- lectura / validación ---------- */
+function leer(){
+  const otraMarca = $('marca').value === 'Otra…';
+  const marca  = otraMarca ? $('marcaOtra').value.trim() : $('marca').value;
+  const otroMod = otraMarca || $('modelo').value === 'Otro…';
+  const modelo = otroMod ? $('modeloOtro').value.trim() : $('modelo').value;
+  const suc = SUCURSALES.find(s => s.n === $('suc').value);
+  const fv = $('fecha').value, f = fv ? fv.split('-').reverse().join('/') : '';
+  return {
+    marca, modelo, catalogo: (!otroMod && CATALOGO[marca] && CATALOGO[marca][modelo]) || null,
+    nombre:$('nombre').value.trim(), doc:$('doc').value.trim(), tel:$('tel').value.trim(), email:$('email').value.trim(),
+    sucursal:suc ? suc.n : '', direccion:suc ? suc.dir : '', fecha:f, vendedor:$('vend').value.trim(),
+    extras:EXTRAS.filter((_,i)=>$('x'+i).checked), detalle:$('detalle').value.trim()
+  };
+}
+const ok1 = p => p.marca && p.modelo && p.sucursal && p.fecha;
+const ok2 = p => p.nombre && p.doc && p.tel;
+function progreso(){
+  const p = leer(); const n = guardado ? 4 : !ok1(p) ? 1 : !ok2(p) ? 2 : 3;
+  [...$('steps').children].forEach((el,i)=>{ el.className = 'st' + (i+1<n ? ' done' : i+1===n ? ' on' : '') });
+}
+function validar(p){
+  const falta = [];
+  const mark = (id,v) => { if(!v){ $(id).classList.add('bad'); falta.push(id) } };
+  mark('marca', $('marca').value); mark('modelo', $('marca').value==='Otra…' || $('modelo').value);
+  if($('marca').value==='Otra…') mark('marcaOtra', p.marca);
+  if($('marca').value==='Otra…' || $('modelo').value==='Otro…') mark('modeloOtro', p.modelo);
+  mark('nombre',p.nombre); mark('doc',p.doc); mark('tel',p.tel); mark('suc',p.sucursal); mark('fecha',p.fecha);
+  if(falta.length) $(falta[0]).scrollIntoView({behavior:'smooth',block:'center'});
+  return !falta.length;
+}
+function aviso(t, cls=''){ const m=$('msg'); m.textContent=t; m.className='msg '+cls }
+
+/* ---------- guardado ---------- */
+$('guardar').onclick = () => {
+  const p = leer();
+  if(!validar(p)) return aviso('Completá los campos marcados (*).','err');
+  if(!clave) return pedirClave(p);
+  enviar(p);
+};
+function pedirClave(p){
+  $('ovClave').classList.remove('hide'); $('clave').focus();
+  const go = () => { clave = $('clave').value.trim(); if(!clave) return; $('ovClave').classList.add('hide'); enviar(p) };
+  $('claveOk').onclick = go; $('clave').onkeydown = e => e.key==='Enter' && go();
+}
+async function enviar(p){
+  const b = $('guardar'); b.disabled = true; aviso('Guardando…');
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  const cuerpo = {accion:'presupuesto', clave, id, marca:p.marca, modelo:p.modelo, nombre:p.nombre, doc:p.doc, tel:p.tel, email:p.email,
+    sucursal:p.sucursal, fecha:p.fecha, vendedor:p.vendedor, beneficios:[...FIJOS,...p.extras].join(' | '), detalle:p.detalle};
+  try{
+    const r = await fetch(LEADS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(cuerpo)}).then(r=>r.json());
+    if(!r.ok){
+      if(r.error==='clave'){ try{localStorage.removeItem('sm_clave')}catch(e){} clave=''; b.disabled=false; aviso('Clave incorrecta.','err'); return pedirClave(p) }
+      throw new Error(r.error||'error');
+    }
+    try{localStorage.setItem('sm_clave',clave)}catch(e){}
+    guardado = p; progreso(); aviso('✔ ¡Presupuesto agregado correctamente!','ok'); mostrar(p);
+  }catch(e){ aviso('No se pudo guardar. Revisá la conexión y probá de nuevo.','err') }
+  b.disabled = false;
+}
+
+/* ---------- hoja del presupuesto ---------- */
+function hoja(p){
+  const c = p.catalogo, nombre = c ? c.nombre : `${p.marca} ${p.modelo}`.toUpperCase();
+  const tiles = [...FIJOS, ...p.extras.filter(x=>!/^Otro/.test(x))]
+    .map(b => DESTACADOS[b] === null ? null : (DESTACADOS[b] || [b,'Beneficio adicional incluido en tu presupuesto.'])).filter(Boolean);
+  if(p.detalle) tiles.push(['Detalle adicional', p.detalle]);
+  return `
+  <div class="sh-head"><img src="logo.jpg" alt="Super Motos"><div><h3>PRESUPUESTO</h3><p>PROPUESTA COMERCIAL · MOTOCICLETAS</p></div></div>
+  <div class="sh-model">${esc(nombre)}</div>
+  ${c ? `<div class="sh-tag">${esc(c.tag)}</div>` : ''}
+  ${c && c.img ? `<img class="sh-img" src="${esc(c.img)}" alt="${esc(nombre)}">` : '<div style="height:12mm"></div>'}
+  ${c ? `<p class="sh-desc">${esc(c.desc)}</p>
+  <div class="sh-stats">${c.stats.map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1]).toUpperCase()}</span></div>`).join('')}</div>
+  <p class="sh-eq"><b>EQUIPAMIENTO DESTACADO:</b> ${esc(c.equip)}</p>` : ''}
+  <div class="sh-fin"><div class="bbva">BBVA</div><div><small>FINANCIACIÓN BBVA</small><strong>HASTA EN 60 CUOTAS</strong></div></div>
+  <div class="sh-h">Beneficios exclusivos</div>
+  <div class="sh-ben">${tiles.map(t=>`<div><b>✓ ${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join('')}</div>
+  <div class="sh-h" style="font-size:12pt">Datos de atención</div>
+  <div class="sh-datos">
+    <div><small>Sucursal</small><b>${esc(p.sucursal)}</b></div><div><small>Vendedor</small><b>${esc(p.vendedor||'—')}</b></div>
+    <div><small>Dirección</small><b>${esc(p.direccion||'—')}</b></div><div><small>Fecha</small><b>${esc(p.fecha)}</b></div>
+  </div>
+  <p class="sh-foot"><b>SUPER MOTOS</b> · Estamos para asesorarte y ayudarte a estrenar.</p>`;
+}
+function mostrar(p){
+  $('sheet').innerHTML = hoja(p); $('view').classList.remove('hide'); document.body.style.overflow = 'hidden';
+  ajustar(); document.title = `Presupuesto ${p.nombre} - ${p.marca} ${p.modelo}`.replace(/[^\p{L}\p{N} .-]/gu,'');
+  /* WhatsApp al cliente: Uruguay, 09x xxx xxx → 598 9x xxx xxx */
+  let n = p.tel.replace(/\D/g,''); if(n.startsWith('0')) n = '598' + n.slice(1); else if(n.length<=9) n = '598' + n;
+  $('wa').onclick = () => window.open(`https://wa.me/${n}?text=${encodeURIComponent(
+    `Hola ${p.nombre.split(' ')[0]}! Te paso tu presupuesto de la ${p.marca} ${p.modelo} 🏍️\nSuper Motos · ${p.sucursal}\n(Descargá el PDF desde el botón y adjuntalo acá.)`)}`,'_blank','noopener');
+}
+/* En pantallas angostas se achica la hoja A4 para que entre de ancho */
+function ajustar(){
+  const s = $('sheet'); s.style.transform = '';
+  const k = Math.min(1, (innerWidth - 24) / s.offsetWidth);
+  s.style.transform = k < 1 ? `scale(${k})` : '';
+  s.parentElement.style.height = k < 1 ? Math.ceil(s.offsetHeight * k + 24) + 'px' : '';
+}
+addEventListener('resize', () => !$('view').classList.contains('hide') && ajustar());
+addEventListener('beforeprint', () => { $('sheet').style.transform = '' });
+addEventListener('afterprint', () => !$('view').classList.contains('hide') && ajustar());
+
+function nuevo(){
+  $('view').classList.add('hide'); document.body.style.overflow = ''; guardado = null;
+  ['marcaOtra','modeloOtro','nombre','doc','tel','email','vend','detalle'].forEach(i=>$(i).value='');
+  ['marca','suc'].forEach(i=>$(i).value=''); $('marca').onchange(); EXTRAS.forEach((_,i)=>$('x'+i).checked=false);
+  aviso(''); progreso(); scrollTo({top:0,behavior:'smooth'}); document.title = 'Agregar Presupuesto – Super Motos';
+}
+progreso();
+</script>
+</body>
+</html>
